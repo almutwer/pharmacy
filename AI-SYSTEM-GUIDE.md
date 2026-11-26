@@ -91,6 +91,7 @@ npm run app:build                      # بناء تطبيق ويندوز (Elect
 - رصيد الصنف = مجموع `qty_available` لدفعاته. كل حركة في `stock_movements` بسبب ومصدر. التسوية (`/inventory/adjust`) تصحيح جرد موثّق — ليست بيعًا أو شراء. إتلاف المنتهي خسارة مالية في التقارير.
 - **الأدوية الراكدة:** صنف نشط برصيد > 0 وصافي مباعه خلال `slow_moving_period_days` ≤ `slow_moving_max_qty`.
 - **تحديث الأسعار الجماعي:** `price-update/preview → apply` بمرجع `PC-...` في `price_changes` مع `history` و`revert` كامل (صلاحية `inventory.prices`).
+- **تحديث الأسعار الجماعي** (`server/src/routes/inventory.js`): أربع طرق — `percent` (نسبة على السعر الحالي)، `fixed` (مبلغ ثابت)، `margin` (سعر بيع = شراء × (1+الهامش)، للبيع فقط)، و`multiplier` (ضرب السعر في معامل: 1.8 ≡ +80%). تُطبَّع `multiplier` داخلياً في `normalizeMethod` إلى `percent` بـ`value=(v−1)×100` قبل الحساب، فيبقى منطق الحفظ والسجل والتراجع واحداً. التراجع عن عملية يحسب أهلية كل السجلات أولاً ويتراجع عن حقول الصنف كوحدة واحدة (لا يترك حقلاً معدّلاً وحقلاً آخر) حتى لا تنكسر نسبة سعر الوحدة الصغرى.
 - **استيراد Excel للمنتجات** (`products/import-file`) يفعّل `allow_sub_unit` تلقائيًا متى وُجدت `sub_unit` أو `sub_unit_price > 0` في الصف (إصلاح لاحق — ملف `pharmacy-fixes.test.js` يغطيه).
 - **دليل الأدوية** (`drug_catalog`) مرجع إدخال فقط — لا مخزون ولا قيمة. الاستيراد: `catalog/import-file` و`catalog/import-from-inventory-file` (مطابقة: باركود، ثم الاسم+التركيز، بلا معرّف الصنف)، والإضافة الجماعية للمخزون `products/from-catalog/bulk` تفتح رصيدًا كدفعة `OPENING`.
 
